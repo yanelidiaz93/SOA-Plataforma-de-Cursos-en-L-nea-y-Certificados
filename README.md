@@ -58,8 +58,20 @@ Plataforma distribuida para la gestión de cursos en línea, perfiles de estudia
 </table>
 
 ## Requisitos Previos e Instalación
-1. Entorno Python
+1. Entorno Python\
+Se utiliza Python 3.10+ (en entorno virtual local venv). Para crear y activar el entorno en Windows (PowerShell):
+```markdown
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
 
+2. Instalación de dependencias
+```markdown
+pip install -r requirements.txt
+```
+3. Levantar RabbitMQ (con Docker)\
+-----------------PENDIENTE-------------------
+   
 ## Instrucciones de Ejecución
 ```markdown
 uvicorn servicio_1_cursos.main:app --port 8001 --reload
@@ -69,3 +81,19 @@ uvicorn servicio_4_pagos.main:app --port 8004 --reload
 uvicorn servicio_5_worker_a.main:app --port 8005 --reload
 uvicorn servicio_6_worker_b.main:app --port 8006 --reload
 ```
+
+## Guía de Pruebas y Escenarios de Validación
+1. Flujo Feliz (Happy Path)\
+-----------------PENDIENTE-------------------
+
+2. Transacción Compensatoria (Rollback Distribuido),\
+-----------------PENDIENTE-------------------
+   
+3. Desacoplamiento Asíncrono\
+-----------------PENDIENTE-------------------
+   
+4. Manejo de Fallos y Dead Letter Queue (DLQ)\
+-----------------PENDIENTE-------------------
+
+## Evidencias de Funcionamiento
+-----------------PENDIENTE-------------------

@@ -9,6 +9,9 @@
 ## Descripción y Arquitectura del Sistema
 Plataforma distribuida para la gestión de cursos en línea, perfiles de estudiantes y avance académico, inscripción con validación y cobro coordinado, y emisión asíncrona de certificados y notificaciones mediante colas de mensajería. Cada microservicio mantiene aislamiento estricto de datos (*Database-per-Service*) con su propia base de datos SQLite y se comunica mediante HTTP REST síncrono para validaciones/orquestación y RabbitMQ asíncrono para procesamiento desacoplado y tolerancia a fallos.
 
+## Diagrama de Arquitectura
+![Diagrama de Arquitectura](docs/arquitectura.png)
+
 ## Catálogo de Microservicios y Puertos
 <table>
   <tr>
@@ -53,6 +56,9 @@ Plataforma distribuida para la gestión de cursos en línea, perfiles de estudia
     <td align="center">N/A</td>
   </tr>
 </table>
+
+## Requisitos Previos e Instalación
+1. Entorno Python
 
 ## Instrucciones de Ejecución
 ```markdown

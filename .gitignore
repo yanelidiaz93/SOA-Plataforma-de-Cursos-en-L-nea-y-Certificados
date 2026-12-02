@@ -16,3 +16,6 @@ __pycache__/
 # Variables de entorno o archivos locales
 .env
 *.log
+
+# carpetas no necesarias
+diplomas_generados/

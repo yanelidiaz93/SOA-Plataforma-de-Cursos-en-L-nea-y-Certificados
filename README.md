@@ -55,6 +55,65 @@ Plataforma distribuida para la gestión de cursos en línea, perfiles de estudia
     </td>
     <td align="center">N/A</td>
   </tr>
+
+  <tr>
+      <td align="center">:8003</td>
+      <td align="center">Servicio de Inscripciones (Orquestador)</td>
+      <td align="center">inscripciones.db</td>
+      <td>
+        <ul>
+          <li>POST /inscripciones</li>
+          <li>POST /inscripciones/{inscripcion_id}/completar</li>
+          <li>GET /inscripciones</li>
+          <li>GET /inscripciones/{inscripcion_id}</li>
+        </ul>
+      </td>
+      <td align="center">Productor<br>(<code>inscripcion.confirmada</code>, <code>curso.completado</code>)</td>
+  </tr>
+
+  <tr>
+      <td align="center">:8004</td>
+      <td align="center">Servicio de Pasarela de Pagos</td>
+      <td align="center">pagos.db</td>
+      <td>
+        <ul>
+          <li>POST /pagos</li>
+          <li>GET /pagos</li>
+          <li>GET /pagos/{pago_id}</li>
+        </ul>
+      </td>
+      <td align="center">N/A</td>
+  </tr>
+
+  <tr>
+      <td align="center">:8005</td>
+      <td align="center">Servicio de Emisión de Certificados</td>
+      <td align="center">certificados.db</td>
+      <td>
+        <ul>
+          <li>GET /certificados</li>
+          <li>GET /certificados/{folio}</li>
+          <li>GET /certificados/{folio}/descargar</li>
+          <li>POST /certificados/publicar-prueba</li>
+        </ul>
+      </td>
+      <td align="center">Consumidor (<code>certificados_queue</code>)<br>Productor (<code>certificado.emitido</code>)</td>
+    </tr>
+
+   <tr>
+      <td align="center">:8006</td>
+      <td align="center">Servicio de Notificaciones y Diplomas</td>
+      <td align="center">notificaciones.db</td>
+      <td>
+        <ul>
+          <li>GET /notificaciones</li>
+          <li>GET /notificaciones/estudiante/{estudiante_id}</li>
+          <li>POST /notificaciones/publicar-prueba</li>
+        </ul>
+      </td>
+      <td align="center">Consumidor<br>(<code>notificaciones_queue</code>)</td>
+    </tr> 
+  
 </table>
 
 ## Requisitos Previos e Instalación

@@ -135,11 +135,11 @@ El servicio RabbitMQ se ejecuta en segundo plano automáticamente en los puertos
 Start-Service RabbitMQ
 ```
 
-• Opcion B - Contenedor Docker:
+  • Opcion B - Contenedor Docker:
 ```markdown
 docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 ```
-  • Acceso al panel web: http://localhost:15672 (Usuario: guest / Contraseña: guest).
+    • Acceso al panel web: http://localhost:15672 (Usuario: guest / Contraseña: guest).
    
 ## Instrucciones de Ejecución
 ```markdown

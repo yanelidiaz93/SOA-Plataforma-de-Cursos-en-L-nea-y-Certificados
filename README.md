@@ -200,7 +200,7 @@ Asegurarse de tener RabbitMQ activo (`http://localhost:15672`) y los microservic
   ```
   b. **Resultado esperado:** El servicio `:8004` rechaza el cobro (`HTTP 402`), el orquestador `:8003` aplica la compensación restaurando el curso a activo: true en `:8001`, registra la inscripción como **CANCELADA_PAGO_FALLIDO** y devuelve `HTTP 402`. Verifica con `GET /cursos/{curso_id}` en `:8001` que el curso volvió a quedar disponible.
    
-3. Desacoplamiento Asíncrono\
+### 3. Desacoplamiento Asíncrono\
 a. **Detener temporalmente el consumidor de certificados** (`:8005`) presionando `Ctrl + C` en su terminal correspondiente (manteniendo activos `:8001`, `:8002`, `:8003`, `:8004`, `:8006` y RabbitMQ).
   b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
   ```json
@@ -216,8 +216,16 @@ a. **Detener temporalmente el consumidor de certificados** (`:8005`) presionando
   ```
   e. **Resultado esperado (Fase 2 - Procesamiento Diferido):** Al conectarse, `:8005` consume automáticamente el mensaje pendiente de `certificados_queue`, genera el diploma PDF en `GET /certificados` y publica `certificado.emitido`, disparando a su vez el registro de notificación en `:8006` (`GET /notificaciones`).
    
-4. Manejo de Fallos y Dead Letter Queue (DLQ)\
------------------PENDIENTE-------------------
+### 4. Manejo de Fallos y Dead Letter Queue (DLQ)\
+a. Con todos los microservicios activos y una inscripción confirmada en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`) forzando un fallo controlado en el procesamiento del certificado:
+  ```json
+    {
+      "simular_error_certificado": true,
+      "simular_error_correo": false
+    }
+  ```
+  *(Nota: Para validar la DLQ del servicio de notificaciones `:8006`, repetir el paso enviando `"simular_error_certificado": false` y `"simular_error_correo": true`).*
+  b. **Resultado esperado:** El consumidor `:8005` captura la excepción simulada y reintenta procesar el evento hasta **3 veces** incrementando la cabecera `x-retry-count`. Al agotar los reintentos, ejecuta `basic_nack(..., requeue=False)` sin detener el microservicio, y RabbitMQ enruta el mensaje a través de `dlx_exchange` hacia `certificados_dlq` (o `notificaciones_dlq`), donde puede inspeccionarse en `http://localhost:15672` bajo la pestaña **Queues**.
 
 ## Evidencias de Funcionamiento
 -----------------PENDIENTE-------------------

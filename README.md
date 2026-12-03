@@ -128,17 +128,17 @@ python -m venv venv
 ```markdown
 pip install -r requirements.txt
 ```
-3. Levantar RabbitMQ\
-• Opcion A - Instalación nativa en Windows (Erlang/OTP 27 + RabbitMQ 4.x):
+3. Levantar RabbitMQ
+- **Opcion A** - Instalación nativa en Windows (Erlang/OTP 27 + RabbitMQ 4.x):
 El servicio RabbitMQ se ejecuta en segundo plano automáticamente en los puertos 5672 (AMQP) y 15672 (Management UI). Para iniciarlo manualmente desde PowerShell (Administrador):
 ```markdown
 Start-Service RabbitMQ
 ```
-• Opcion B - Contenedor Docker:
+- **Opcion B** - Contenedor Docker:
 ```markdown
 docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 ```
-• Acceso al panel web: http://localhost:15672 (Usuario: guest / Contraseña: guest).
+- Acceso al panel web: http://localhost:15672 (Usuario: guest / Contraseña: guest).
    
 ## Instrucciones de Ejecución
 ```markdown
@@ -200,7 +200,7 @@ Asegurarse de tener RabbitMQ activo (`http://localhost:15672`) y los microservic
   ```
   b. **Resultado esperado:** El servicio `:8004` rechaza el cobro (`HTTP 402`), el orquestador `:8003` aplica la compensación restaurando el curso a activo: true en `:8001`, registra la inscripción como **CANCELADA_PAGO_FALLIDO** y devuelve `HTTP 402`. Verifica con `GET /cursos/{curso_id}` en `:8001` que el curso volvió a quedar disponible.
    
-### 3. Desacoplamiento Asíncrono\
+### 3. Desacoplamiento Asíncrono
 a. **Detener temporalmente el consumidor de certificados** (`:8005`) presionando `Ctrl + C` en su terminal correspondiente (manteniendo activos `:8001`, `:8002`, `:8003`, `:8004`, `:8006` y RabbitMQ).
 
 b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
@@ -218,7 +218,7 @@ b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar 
   ```
   e. **Resultado esperado (Fase 2 - Procesamiento Diferido):** Al conectarse, `:8005` consume automáticamente el mensaje pendiente de `certificados_queue`, genera el diploma PDF en `GET /certificados` y publica `certificado.emitido`, disparando a su vez el registro de notificación en `:8006` (`GET /notificaciones`).
    
-### 4. Manejo de Fallos y Dead Letter Queue (DLQ)\
+### 4. Manejo de Fallos y Dead Letter Queue (DLQ)
 a. Con todos los microservicios activos y una inscripción confirmada en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`) forzando un fallo controlado en el procesamiento del certificado:
   ```json
     {

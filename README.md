@@ -227,6 +227,7 @@ a. Con todos los microservicios activos y una inscripción confirmada en `:8003`
     }
   ```
   *(Nota: Para validar la DLQ del servicio de notificaciones `:8006`, repetir el paso enviando `"simular_error_certificado": false` y `"simular_error_correo": true`).*
+  
   b. **Resultado esperado:** El consumidor `:8005` captura la excepción simulada y reintenta procesar el evento hasta **3 veces** incrementando la cabecera `x-retry-count`. Al agotar los reintentos, ejecuta `basic_nack(..., requeue=False)` sin detener el microservicio, y RabbitMQ enruta el mensaje a través de `dlx_exchange` hacia `certificados_dlq` (o `notificaciones_dlq`), donde puede inspeccionarse en `http://localhost:15672` bajo la pestaña **Queues**.
 
 ## Evidencias de Funcionamiento

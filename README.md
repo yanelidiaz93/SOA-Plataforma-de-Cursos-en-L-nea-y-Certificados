@@ -202,7 +202,7 @@ Asegurarse de tener RabbitMQ activo (`http://localhost:15672`) y los microservic
    
 ### 3. Desacoplamiento Asíncrono\
 a. **Detener temporalmente el consumidor de certificados** (`:8005`) presionando `Ctrl + C` en su terminal correspondiente (manteniendo activos `:8001`, `:8002`, `:8003`, `:8004`, `:8006` y RabbitMQ).
-  b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
+b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
   ```json
     {
       "simular_error_certificado": false,

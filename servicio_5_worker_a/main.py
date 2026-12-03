@@ -72,7 +72,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Servicio de Emisión de Certificados (Worker A)",
+    title="Servicio de emisión de certificados",
     description="Microservicio consumidor de RabbitMQ encargado de generar diplomas en PDF con sello digital y publicar eventos de emisión.",
     version="1.0.0",
     lifespan=lifespan,
@@ -84,7 +84,7 @@ app = FastAPI(
     response_model=List[CertificadoResponse],
     tags=["Certificados"],
     summary="Listar certificados emitidos",
-    description="Devuelve todos los diplomas generados y almacenados en servicio_5.db.",
+    description="Devuelve todos los diplomas generados y almacenados en certificados.db.",
 )
 def listar_certificados(db: Session = Depends(get_db)):
     return db.query(Certificado).order_by(Certificado.id.desc()).all()

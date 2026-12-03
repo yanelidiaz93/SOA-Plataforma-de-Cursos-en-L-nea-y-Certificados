@@ -202,6 +202,7 @@ Asegurarse de tener RabbitMQ activo (`http://localhost:15672`) y los microservic
    
 ### 3. Desacoplamiento Asíncrono\
 a. **Detener temporalmente el consumidor de certificados** (`:8005`) presionando `Ctrl + C` en su terminal correspondiente (manteniendo activos `:8001`, `:8002`, `:8003`, `:8004`, `:8006` y RabbitMQ).
+
 b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
   ```json
     {
@@ -210,6 +211,7 @@ b. Con una inscripción confirmada previamente en `:8003`, ejecutar **Completar 
     }
   ```
   c. **Resultado esperado (Fase 1 - Encolado):** El orquestador `:8003` responde inmediatamente `HTTP 200 OK` sin bloquearse ni lanzar error a pesar de que `:8005` está apagado. En el panel web de RabbitMQ (`http://localhost:15672` > pestaña **Queues**) se observa `1` mensaje retenido en `certificados_queue` con estado `Ready`.
+  
   d. **Reactivar el consumidor de certificados** en `:8005`:
   ```powershell
   python -m uvicorn servicio_5_worker_a.main:app --port 8005 --reload

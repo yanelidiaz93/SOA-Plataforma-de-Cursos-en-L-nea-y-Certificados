@@ -69,7 +69,7 @@ python -m venv venv
 ```markdown
 pip install -r requirements.txt
 ```
-3. Levantar RabbitMQ (con Docker)\
+3. Levantar RabbitMQ\
 -----------------PENDIENTE-------------------
    
 ## Instrucciones de Ejecución
@@ -83,11 +83,54 @@ uvicorn servicio_6_worker_b.main:app --port 8006 --reload
 ```
 
 ## Guía de Pruebas y Escenarios de Validación
-1. Flujo Feliz (Happy Path)\
------------------PENDIENTE-------------------
+Asegurarse de tener RabbitMQ activo (`http://localhost:15672`) y los microservicios levantados en sus puertos correspondientes (`:8001` Cursos, `:8002` Estudiantes, `:8003` Orquestador, `:8004` Pagos y `:8005` Certificados) antes de ejecutar las pruebas[cite: 1, 2, 3, 4, 5, 7].
 
-2. Transacción Compensatoria (Rollback Distribuido),\
------------------PENDIENTE-------------------
+### 1. Flujo Feliz (*Happy Path*)
+  a. **Registrar un curso** en `:8001` (`POST /cursos`):
+  ```json
+   {
+     "titulo": "Arquitectura SOA con FastAPI",
+     "descripcion": "Diseño de microservicios REST y mensajería con RabbitMQ",
+     "instructor": "Ing. Santiago Torres",
+     "precio": 499.0
+   }
+  ```
+  b. **Registrar un estudiante** en `:8002` (`POST /estudiantes`):
+  ```json
+   {
+      "nombre": "Valeria Mendoza",
+      "correo": "valeria.mendoza@gmail.com"
+    }
+  ```
+  c. **Orquestar la inscripción** en `:8003` (`POST /inscripciones`):
+  ```json
+    {
+      "estudiante_id": 1,
+      "curso_id": 1,
+      "metodo_pago": "tarjeta",
+      "simular_fallo_pago": false
+    }
+  ```
+  d. **Completar el curso** en `:8003` (`POST /inscripciones/{inscripcion_id}/completar`):
+  ```json
+    {
+      "simular_error_certificado": false,
+      "simular_error_correo": false
+    }
+  ```
+  e. **Resultado esperado:** El pago se aprueba en `:8004`, el curso permanece disponible (activo: true) en :8001, el avance queda en **0.0** al inscribir y en **100.0** (completado: `true`) al completar en `:8002`, la inscripción pasa a COMPLETADA en :8003, se publica el evento curso.completado en **RabbitMQ** y `:8005` genera el diploma PDF y lo expone en GET /certificados.
+  
+### 2. Transacción Compensatoria (Rollback Distribuido)
+  a. Con un curso activo en `:8001` y un estudiante activo en `:8002`, envía una petición a `:8003` (**POST /inscripciones**) simulando rechazo en el pago:
+ ```json
+    {
+      "estudiante_id": 1,
+      "curso_id": 1,
+      "metodo_pago": "tarjeta_rechazada",
+      "simular_fallo_pago": true
+    }
+  ```
+  b. **Resultado esperado:** El servicio `:8004` rechaza el cobro (`HTTP 402`), el orquestador `:8003` aplica la compensación restaurando el curso a activo: true en `:8001`, registra la inscripción como **CANCELADA_PAGO_FALLIDO** y devuelve `HTTP 402`. Verifica con `GET /cursos/{curso_id}` en `:8001` que el curso volvió a quedar disponible.
    
 3. Desacoplamiento Asíncrono\
 -----------------PENDIENTE-------------------

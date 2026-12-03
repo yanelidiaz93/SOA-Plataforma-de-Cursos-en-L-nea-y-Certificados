@@ -129,7 +129,17 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 3. Levantar RabbitMQ\
------------------PENDIENTE-------------------
+• Opcion A - Instalación nativa en Windows (Erlang/OTP 27 + RabbitMQ 4.x):
+El servicio RabbitMQ se ejecuta en segundo plano automáticamente en los puertos 5672 (AMQP) y 15672 (Management UI). Para iniciarlo manualmente desde PowerShell (Administrador):
+```markdown
+Start-Service RabbitMQ
+```
+
+• Opcion B - Contenedor Docker:
+```markdown
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+```
+  • Acceso al panel web: http://localhost:15672 (Usuario: guest / Contraseña: guest).
    
 ## Instrucciones de Ejecución
 ```markdown

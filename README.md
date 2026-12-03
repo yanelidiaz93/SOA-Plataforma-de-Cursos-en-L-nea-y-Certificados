@@ -74,8 +74,8 @@ pip install -r requirements.txt
    
 ## Instrucciones de Ejecución
 ```markdown
-uvicorn servicio_1_cursos.main:app --port 8001 --reload
-uvicorn servicio_2_estudiantes.main:app --port 8002 --reload
+uvicorn servicio_1_catalogo.main:app --port 8001 --reload
+uvicorn servicio_2_usuarios.main:app --port 8002 --reload
 uvicorn servicio_3_orquestador.main:app --port 8003 --reload
 uvicorn servicio_4_pagos.main:app --port 8004 --reload
 uvicorn servicio_5_worker_a.main:app --port 8005 --reload

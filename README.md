@@ -234,16 +234,16 @@ a. Con todos los microservicios activos y una inscripción confirmada en `:8003`
 ## Evidencias de Funcionamiento
 
 ### 1. Flujo Feliz (Happy Path)
-**Curso creado (`:8001`):**
+**Curso creado (`:8001`):**  
 ![Creación de curso exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20142213.png)
-**Alumno creado (`:8002`):**
+**Alumno creado (`:8002`):**  
 ![Creación de alumnos exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20142336.png)
-**Inscripción orquestada y pago aprobado (`:8003` y `:8004`):**
+**Inscripción orquestada y pago aprobado (`:8003` y `:8004`):**  
 ![Inscripción exitosa](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150052.png)
-**Inscripción completada (`:8003` y `:8002`):**
+**Inscripción completada (`:8003` y `:8002`):**  
 ![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150243.png)
 ![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150346.png)
-**Generación y descarga del diploma PDF (`:8005`):**
+**Generación y descarga del diploma PDF (`:8005`):**  
 ![Generación de certificado exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150515.png)
 ![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150601.png)
 ![Certificado generado](/docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20155113.png)

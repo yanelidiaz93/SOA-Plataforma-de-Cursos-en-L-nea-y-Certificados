@@ -305,14 +305,27 @@ async def completar_curso(
     "/inscripciones",
     response_model=List[InscripcionResponse],
     tags=["Inscripciones"],
-    summary="Listar todas las inscripciones",
-    description="Devuelve el historial de inscripciones orquestadas (confirmadas, canceladas y completadas).",
+    summary="Listar todas las inscripciones del sistema",
+    description="Devuelve el historial completo de matrículas (confirmadas, canceladas por rollback y completadas).",
 )
-def listar_inscripciones(estudiante_id: Optional[int] = None, db: Session = Depends(get_db)):
-    query = db.query(Inscripcion)
-    if estudiante_id is not None:
-        query = query.filter(Inscripcion.estudiante_id == estudiante_id)
-    return query.order_by(Inscripcion.id.desc()).all()
+def listar_todas_inscripciones(db: Session = Depends(get_db)):
+    return db.query(Inscripcion).order_by(Inscripcion.id.desc()).all()
+
+
+@app.get(
+    "/inscripciones/estudiante/{estudiante_id}",
+    response_model=List[InscripcionResponse],
+    tags=["Inscripciones"],
+    summary="Listar inscripciones de un estudiante",
+    description="Filtra y devuelve todas las inscripciones asociadas al ID de un estudiante específico.",
+)
+def listar_inscripciones_por_estudiante(estudiante_id: int, db: Session = Depends(get_db)):
+    return (
+        db.query(Inscripcion)
+        .filter(Inscripcion.estudiante_id == estudiante_id)
+        .order_by(Inscripcion.id.desc())
+        .all()
+    )
 
 
 @app.get(

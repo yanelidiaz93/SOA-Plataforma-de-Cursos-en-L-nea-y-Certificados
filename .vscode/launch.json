@@ -1,0 +1,67 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Servicio 1 - Cursos (:8001)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_1_catalogo.main:app", "--port", "8001", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Servicio 2 - Estudiantes (:8002)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_2_usuarios.main:app", "--port", "8002", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Servicio 3 - Inscripciones (:8003)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_3_orquestador.main:app", "--port", "8003", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Servicio 4 - Pagos (:8004)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_4_pagos.main:app", "--port", "8004", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Servicio 5 - Certificados (:8005)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_5_worker_a.main:app", "--port", "8005", "--reload"],
+      "jinja": true
+    },
+    {
+      "name": "Servicio 6 - Notificaciones (:8006)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["servicio_6_worker_b.main:app", "--port", "8006", "--reload"],
+      "jinja": true
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Arrancar Todos los Servicios",
+      "configurations": [
+        "Servicio 1 - Cursos (:8001)",
+        "Servicio 2 - Estudiantes (:8002)",
+        "Servicio 3 - Inscripciones (:8003)",
+        "Servicio 4 - Pagos (:8004)",
+        "Servicio 5 - Certificados (:8005)",
+        "Servicio 6 - Notificaciones (:8006)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

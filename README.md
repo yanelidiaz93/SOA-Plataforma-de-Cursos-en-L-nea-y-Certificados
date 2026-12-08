@@ -46,7 +46,7 @@ Plataforma distribuida para la gestión de cursos en línea, perfiles de estudia
     <td>
       <ul>
         <li>POST /estudiantes</li>
-        <li>GET /estuadiantes</li>
+        <li>GET /estudiantes</li>
         <li>GET /estudiantes/{estudiante_id}</li>
         <li>PATCH /estudiantes/{estudiante_id}</li>
         <li>POST /estudiantes/{estudiante_id}/avance</li>
@@ -65,6 +65,7 @@ Plataforma distribuida para la gestión de cursos en línea, perfiles de estudia
           <li>POST /inscripciones</li>
           <li>POST /inscripciones/{inscripcion_id}/completar</li>
           <li>GET /inscripciones</li>
+          <li>GET /inscripciones/estudiante/{estudiante_id}</li>
           <li>GET /inscripciones/{inscripcion_id}</li>
         </ul>
       </td>

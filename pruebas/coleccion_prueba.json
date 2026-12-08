@@ -1,0 +1,243 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Plataforma Cursos y Certificados - SOA (6 Microservicios)",
+  "dateExported": "2026-12-08T00:00:00.000Z",
+  "version": "1.1",
+  "folders": [
+    {
+      "id": "folder-1-catalogo",
+      "name": "1. Servicio Cursos (:8001)",
+      "containerId": "",
+      "created": "2026-12-08T00:00:00.000Z",
+      "sortNum": 10000
+    },
+    {
+      "id": "folder-2-estudiantes",
+      "name": "2. Servicio Estudiantes (:8002)",
+      "containerId": "",
+      "created": "2026-12-08T00:00:00.000Z",
+      "sortNum": 20000
+    },
+    {
+      "id": "folder-3-pagos",
+      "name": "3. Servicio Pagos (:8004)",
+      "containerId": "",
+      "created": "2026-12-08T00:00:00.000Z",
+      "sortNum": 30000
+    },
+    {
+      "id": "folder-4-orquestador",
+      "name": "4. Servicio Orquestador (:8003) - Saga y Eventos",
+      "containerId": "",
+      "created": "2026-12-08T00:00:00.000Z",
+      "sortNum": 40000
+    },
+    {
+      "id": "folder-5-workers",
+      "name": "5. Workers Asincronos (:8005 y :8006)",
+      "containerId": "",
+      "created": "2026-12-08T00:00:00.000Z",
+      "sortNum": 50000
+    }
+  ],
+  "requests": [
+    {
+      "id": "req-01",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-1-catalogo",
+      "name": "01. Crear Curso en Catalogo",
+      "url": "http://127.0.0.1:8001/cursos",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"titulo\": \"Arquitectura SOA con FastAPI\",\n  \"descripcion\": \"Diseño de microservicios REST y mensajería con RabbitMQ\",\n  \"instructor\": \"Ing. Santiago Torres\",\n  \"precio\": 499.0\n}"
+      }
+    },
+    {
+      "id": "req-02",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-1-catalogo",
+      "name": "02. Consultar Curso (Verificar activo=true)",
+      "url": "http://127.0.0.1:8001/cursos/1",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": []
+    },
+    {
+      "id": "req-03",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-2-estudiantes",
+      "name": "03. Registrar Estudiante",
+      "url": "http://127.0.0.1:8002/estudiantes",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Valeria Mendoza\",\n  \"correo\": \"valeria.mendoza@gmail.com\"\n}"
+      }
+    },
+    {
+      "id": "req-04",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-2-estudiantes",
+      "name": "04. Consultar Avance Academico del Estudiante",
+      "url": "http://127.0.0.1:8002/estudiantes/1/avance",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": []
+    },
+    {
+      "id": "req-05",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-3-pagos",
+      "name": "05. Probar Rechazo por Monto Insuficiente (HTTP 402)",
+      "url": "http://127.0.0.1:8004/pagos",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estudiante_id\": 1,\n  \"curso_id\": 1,\n  \"monto\": 50.0,\n  \"metodo_pago\": \"tarjeta_debito\",\n  \"simular_fallo\": false\n}"
+      }
+    },
+    {
+      "id": "req-06",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-3-pagos",
+      "name": "06. Listar Historial de Transacciones (:8004)",
+      "url": "http://127.0.0.1:8004/pagos",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": []
+    },
+    {
+      "id": "req-07",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "07. Inscripcion con Fallo de Pago -> Rollback Distribuido (HTTP 402)",
+      "url": "http://127.0.0.1:8003/inscripciones",
+      "method": "POST",
+      "sortNum": 10000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estudiante_id\": 1,\n  \"curso_id\": 1,\n  \"metodo_pago\": \"tarjeta_rechazada\",\n  \"simular_fallo_pago\": true\n}"
+      }
+    },
+    {
+      "id": "req-08",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "08. Inscripcion Exitosa -> Pago Aprobado + Evento RabbitMQ (HTTP 201)",
+      "url": "http://127.0.0.1:8003/inscripciones",
+      "method": "POST",
+      "sortNum": 20000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estudiante_id\": 1,\n  \"curso_id\": 1,\n  \"metodo_pago\": \"tarjeta\",\n  \"simular_fallo_pago\": false\n}"
+      }
+    },
+    {
+      "id": "req-09",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "09. Listar Todas las Inscripciones (:8003)",
+      "url": "http://127.0.0.1:8003/inscripciones",
+      "method": "GET",
+      "sortNum": 30000,
+      "headers": []
+    },
+    {
+      "id": "req-10",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "10. Listar Inscripciones por Estudiante (:8003)",
+      "url": "http://127.0.0.1:8003/inscripciones/estudiante/1",
+      "method": "GET",
+      "sortNum": 40000,
+      "headers": []
+    },
+    {
+      "id": "req-11",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "11. Completar Curso -> Flujo Feliz (:8003 -> :8005 -> :8006)",
+      "url": "http://127.0.0.1:8003/inscripciones/2/completar",
+      "method": "POST",
+      "sortNum": 50000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"simular_error_certificado\": false,\n  \"simular_error_correo\": false\n}"
+      }
+    },
+    {
+      "id": "req-12",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "12. Probar DLQ Certificados (3 Reintentos -> certificados_dlq)",
+      "url": "http://127.0.0.1:8003/inscripciones/2/completar",
+      "method": "POST",
+      "sortNum": 60000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"simular_error_certificado\": true,\n  \"simular_error_correo\": false\n}"
+      }
+    },
+    {
+      "id": "req-13",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-4-orquestador",
+      "name": "13. Probar DLQ Notificaciones (3 Reintentos -> notificaciones_dlq)",
+      "url": "http://127.0.0.1:8003/inscripciones/2/completar",
+      "method": "POST",
+      "sortNum": 70000,
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"simular_error_certificado\": false,\n  \"simular_error_correo\": true\n}"
+      }
+    },
+    {
+      "id": "req-14",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-5-workers",
+      "name": "14. Listar Certificados PDF Emitidos (:8005)",
+      "url": "http://127.0.0.1:8005/certificados",
+      "method": "GET",
+      "sortNum": 10000,
+      "headers": []
+    },
+    {
+      "id": "req-15",
+      "colId": "soa-cursos-certificados",
+      "containerId": "folder-5-workers",
+      "name": "15. Listar Notificaciones Enviadas (:8006)",
+      "url": "http://127.0.0.1:8006/notificaciones",
+      "method": "GET",
+      "sortNum": 20000,
+      "headers": []
+    }
+  ]
+}

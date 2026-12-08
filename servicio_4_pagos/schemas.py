@@ -10,7 +10,7 @@ class PagoCreate(BaseModel):
     metodo_pago: str = Field(
         default="tarjeta_credito",
         min_length=3,
-        description="Método de pago (ej. efectivo, tarjeta_credito, tarjeta_debito, transferencia, tarjeta_rechazada)",
+        description="Método de pago (ej. efectivo, tarjeta, tarjeta_credito, tarjeta_debito, transferencia, tarjeta_rechazada)",
     )
     simular_fallo: bool = Field(
         default=False,

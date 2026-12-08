@@ -61,7 +61,7 @@ async def procesar_pago(datos: PagoCreate, db: Session = Depends(get_db)):
         resp_curso.raise_for_status()
         precio_oficial = float(resp_curso.json()["precio"])
 
-    # 2. Validar que el monto pagado no sea menor al costo del curso
+   # 2. Validar que el monto pagado no sea menor al costo del curso
     if datos.monto < precio_oficial:
         pago_insuficiente = Pago(
             referencia=referencia,
@@ -70,7 +70,7 @@ async def procesar_pago(datos: PagoCreate, db: Session = Depends(get_db)):
             monto=datos.monto,
             metodo_pago=datos.metodo_pago,
             estatus="RECHAZADO",
-            motivo=f"Monto insuficiente: se enviaron ${datos.monto:.2f}, pero el curso cuesta ${precio_oficial:.2f}.",
+            mensaje=f"Monto insuficiente: se enviaron ${datos.monto:.2f}, pero el curso cuesta ${precio_oficial:.2f}.",
         )
         db.add(pago_insuficiente)
         db.commit()
@@ -95,7 +95,7 @@ async def procesar_pago(datos: PagoCreate, db: Session = Depends(get_db)):
             monto=datos.monto,
             metodo_pago=datos.metodo_pago,
             estatus="RECHAZADO",
-            motivo="Fondos insuficientes o tarjeta declinada por el banco emisor.",
+            mensaje="Fondos insuficientes o tarjeta declinada por el banco emisor.",
         )
         db.add(pago_rechazado)
         db.commit()
@@ -106,7 +106,7 @@ async def procesar_pago(datos: PagoCreate, db: Session = Depends(get_db)):
             detail={
                 "mensaje": "Pago rechazado por la pasarela bancaria.",
                 "referencia": referencia,
-                "motivo": pago_rechazado.motivo,
+                "motivo": pago_rechazado.mensaje,
             },
         )
 
@@ -118,7 +118,7 @@ async def procesar_pago(datos: PagoCreate, db: Session = Depends(get_db)):
         monto=datos.monto,
         metodo_pago=datos.metodo_pago,
         estatus="APROBADO",
-        motivo="Cargo autorizado correctamente.",
+        mensaje="Cargo autorizado correctamente.",
     )
     db.add(nuevo_pago)
     db.commit()

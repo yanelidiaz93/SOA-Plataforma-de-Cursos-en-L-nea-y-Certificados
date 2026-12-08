@@ -106,7 +106,7 @@ async def crear_inscripcion(datos: InscripcionCreate, db: Session = Depends(get_
 
         precio_curso = float(curso["precio"])
 
-        # Bloquear temporalmente el curso durante la transacción
+        # 3. Bloquear temporalmente el curso durante la transacción distribuida
         await _cambiar_estatus_curso(client, datos.curso_id, activo=False)
 
         # 4. Procesar Pago

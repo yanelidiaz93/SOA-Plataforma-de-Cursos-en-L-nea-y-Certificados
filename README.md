@@ -232,4 +232,65 @@ a. Con todos los microservicios activos y una inscripción confirmada en `:8003`
   b. **Resultado esperado:** El consumidor `:8005` captura la excepción simulada y reintenta procesar el evento hasta **3 veces** incrementando la cabecera `x-retry-count`. Al agotar los reintentos, ejecuta `basic_nack(..., requeue=False)` sin detener el microservicio, y RabbitMQ enruta el mensaje a través de `dlx_exchange` hacia `certificados_dlq` (o `notificaciones_dlq`), donde puede inspeccionarse en `http://localhost:15672` bajo la pestaña **Queues**.
 
 ## Evidencias de Funcionamiento
------------------PENDIENTE-------------------
+
+### 1. Flujo Feliz (Happy Path)
+**Curso creado (`:8001`):**
+![Creación de curso exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20142213.png)
+**Alumno creado (`:8002`):**
+![Creación de alumnos exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20142336.png)
+**Inscripción orquestada y pago aprobado (`:8003` y `:8004`):**
+![Inscripción exitosa](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150052.png)
+**Inscripción completada (`:8003` y `:8002`):**
+![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150243.png)
+![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150346.png)
+**Generación y descarga del diploma PDF (`:8005`):**
+![Generación de certificado exitoso](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150515.png)
+![](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150601.png)
+![Certificado generado](/docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20155113.png)
+**Notificación registrada en Worker B (`:8006`):**
+![Notificación generada](docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150731.png)
+![](/docs/Flujo%20feliz/Captura%20de%20pantalla%202026-12-08%20150750.png)
+
+### 2. Transacción Compensatoria (Rollback Distribuido)
+**Verificación de activación del curso en `:8001` (`activo: true`):**
+![Curso en modo activo](/docs/Transacción%20Compensatoria/Captura%20de%20pantalla%202026-12-08%20151106.png)
+**Rechazo de pago (`HTTP 402`) y liberación automática del curso en `:8001` (`activo: true`):**
+![Pago rechazado](/docs/Transacción%20Compensatoria/Captura%20de%20pantalla%202026-12-08%20151209.png)
+![Curso liberado](/docs/Transacción%20Compensatoria/Captura%20de%20pantalla%202026-12-08%20151245.png)
+**Historial de pagos `:8003` (`id: 2 pago rechazado`):**
+![Comprobación de pago rechazado](/docs/Transacción%20Compensatoria/Captura%20de%20pantalla%202026-12-08%20151341.png)
+
+### 3. Desacoplamiento Asíncrono
+**Creación de inscripción en `:8003`:**
+![Inscripción creada](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20151727.png)
+**Completar inscripción en `8003` con el consumidor `:8005` detenido:**
+![Inscripción completada](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20151912.png)
+**Mensaje encolado en `certificados_queue` con el consumidor `:8005` detenido:**
+![Mensaje encolado](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20151951.png)
+![](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20152002.png)
+![Mensaje ready, 0 consumers](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20152028.png)
+**Mensaje consumido en `:8005` en `certificados_queue`al reactivar el servicio de certificados:**
+![0 Mensajes ready, 1 cosumer](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20152111.png)
+![Servicio de certificaciones](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20152154.png)
+![Servicio de notificaciones](/docs/Desacoplamiento%20Asíncrono/Captura%20de%20pantalla%202026-12-08%20152227.png)
+
+### 4. Manejo de Fallos y Dead Letter Queues (DLQ)
+**Creación de inscripción en `:8003`:**
+![Inscripción creada](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20152645.png)
+**Completar inscripción en `8003` con simulación de error de certificaciones:**
+![Inscripción completada](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20152756.png)
+**Intentos de envío de mensajes en terminal del servicio `8005` hasta enviar un DLQ:**
+![Mensajes en terminal 8005](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20152812.png)
+**Mensajes enrutados en `certificados_dlq`**
+![](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20152853.png)
+**Creación de otra inscripción en `:8003`:**
+![Inscripción creada](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153016.png)
+**Completar inscripción en `8003` con simulación de error de notificaciones:**
+![Inscripción completada](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153116.png)
+**Intentos de envío de mensajes en terminal del servicio `8006` hasta enviar un DLQ:**
+![Mensajes en terminal](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153155.png)
+![](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153220.png)
+**Mensajes enrutados en `notificaciones_dlq`**
+![](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153258.png)
+**Mensajes enrutados a `certificados_dlq` y `notificaciones_dlq` tras 3 reintentos:**
+![Mensajes en RabbitMQ](/docs/Tolerancia%20a%20Fallos/Captura%20de%20pantalla%202026-12-08%20153313.png)
